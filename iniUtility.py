@@ -58,13 +58,8 @@ def parse_ini_with_comments(filepath, loaded_files=None):
                     key, value = key.strip(), value.strip()
                     sections[current_section].append(key)
                     section_items[current_section][key] = value
-    print('#####################')
-    print(includes)
-    print(loaded_files)
     # 递归处理包含文件
     for inc_path in includes:
-        print('@@@@@@@@@@@@@@@@@')
-        print(inc_path)
         inc_sections, inc_items, inc_lines, inc_raw_lines = parse_ini_with_comments(inc_path, loaded_files)
         for sec, keys in inc_sections.items():
             if sec.endswith('Types'):
@@ -225,7 +220,8 @@ class MainWindow(QMainWindow):
     def get_section_comment(self, section):
         # Section有UIName则查找注释
         items = self.section_items.get(section, {})
-        ui_name = items.get('UIName', '').lower()
+        # ui_name = items.get('UIName', '').lower()
+        ui_name = items.get('UIName', '').lower().split(':')[-1]
         if ui_name and ui_name in self.comment_map:
             return self.comment_map[ui_name]
         return None
