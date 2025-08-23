@@ -1,0 +1,13 @@
+{
+    "type": {
+        "武器": "WeaponTypes",
+        "建筑": "BuildingTypes",
+        "车船": "VehicleTypes",
+        "飞行器": "AircraftTypes",
+        "步兵": "InfantryTypes",
+        "超级武器": "SuperWeaponTypes",
+        "弹头": "Warheads",
+        "动画": "Animations",
+        "抛物体": "Projectiles"
+    }
+}
