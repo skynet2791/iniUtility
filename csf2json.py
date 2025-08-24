@@ -72,10 +72,15 @@ def read_csf(csf_file: TextIOWrapper) -> dict:
             extra_raw = struct.unpack(
                 f"<{extra_len}s", csf_file.read(extra_len))
             # raise Warning(f"Extra string {bytes2string(extra_raw)} is omitted")
-            print(f"Warning: Extra string {bytes2string(extra_raw)} is omitted")
+            # print(f"Warning: Extra string {bytes2string(extra_raw)} is omitted")
             continue # 跳过这个 label，继续下一个
 
-        name_str_map[UIName.decode("utf-8")] = bytes2string(content_raw)
+        # 转换内容并去掉多余部分(起源的注释)
+        content = bytes2string(content_raw)
+        if "\n-" in content:
+            content = content.split("\n-", 1)[0]  # 去掉 "\n-" 及其后面的内容
+
+        name_str_map[UIName.decode("utf-8")] = content
     return name_str_map
 
 
