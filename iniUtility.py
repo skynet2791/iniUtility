@@ -58,19 +58,15 @@ def parse_ini_with_comments(filepath, loaded_files=None):
     for inc_path in includes:
         inc_sections, inc_items, inc_lines, inc_raw_lines = parse_ini_with_comments(inc_path, loaded_files)
         for sec, keys in inc_sections.items():
-            if sec.endswith('Types'):
-                # 合并Types后缀的Section
-                if sec in sections:
-                    # 合并键值对
-                    section_items[sec].update(inc_items[sec])
-                    sections[sec] = list({*sections[sec], *inc_sections[sec]})
-                    section_lines[sec].extend(inc_lines[sec])
-                else:
-                    sections[sec] = inc_sections[sec]
-                    section_items[sec] = inc_items[sec]
-                    section_lines[sec] = inc_lines[sec]
+            # 组合显示：父级在前，子级在后
+            if sec in sections:
+                # 合并键列表，父级在前，子级在后
+                sections[sec] = sections[sec] + inc_sections[sec]
+                # 合并键值对，子级覆盖父级同名键
+                section_items[sec].update(inc_items[sec])
+                # 合并行信息
+                section_lines[sec].extend(inc_lines[sec])
             else:
-                # 普通Section，包含文件覆盖主文件
                 sections[sec] = inc_sections[sec]
                 section_items[sec] = inc_items[sec]
                 section_lines[sec] = inc_lines[sec]
