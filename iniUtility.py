@@ -15,6 +15,7 @@ def parse_ini_with_comments(filepath, loaded_files=None):
     if loaded_files is None:
         loaded_files = set()
     filepath = os.path.abspath(filepath)
+    print(f'加载ini文件: {filepath}')
     if filepath in loaded_files or not os.path.exists(filepath):
         return {}, {}, {}, []
     loaded_files.add(filepath)
@@ -27,37 +28,32 @@ def parse_ini_with_comments(filepath, loaded_files=None):
         lines = f.readlines()
         for idx, line in enumerate(lines):
             lstr = line.strip()
-            in_include_block = False
-            if lstr.startswith('[#include]'):
-                # 进入[#include]块，收集有效包含文件
-                in_include_block = True
-                continue
-            if lstr.startswith(';[$Include]'):
-                in_include_block = True
-                continue
-            if in_include_block:
-                if lstr.startswith(';') or not lstr or '=' not in lstr:
-                    continue
-                num, inc_file = lstr.split('=', 1)
-                inc_file = inc_file.strip()
-                if inc_file and inc_file.lower().endswith('.ini'):
-                    inc_path = os.path.join(os.path.dirname(filepath), inc_file)
-                    if os.path.exists(inc_path):
-                        includes.append(inc_path)
-                continue
             if lstr.startswith('[') and lstr.endswith(']'):
                 in_include_block = False
                 current_section = lstr[1:-1].strip()
+                if current_section == '#include':
+                    in_include_block = True
                 sections[current_section] = []
                 section_items[current_section] = {}
                 section_lines[current_section] = []
             elif current_section:
                 section_lines[current_section].append((idx, line))
-                if '=' in lstr and not lstr.startswith(';'):
+                if lstr.startswith('+='):
+                    # 追加模式
+                    value = lstr[2:].split(';')[0].strip()
+                    if value:
+                        sections[current_section].append(value)
+                        section_items[current_section][value] = None  # 没有具体值
+                elif '=' in lstr and not lstr.startswith(';'):
                     key, value = lstr.split('=', 1)
                     key, value = key.strip(), value.strip()
                     sections[current_section].append(key)
                     section_items[current_section][key] = value
+                    if in_include_block:
+                        if value and value.lower().endswith('.ini'):
+                            inc_path = os.path.join(os.path.dirname(filepath), value)
+                            if os.path.exists(inc_path):
+                                includes.append(inc_path)
     # 递归处理包含文件
     for inc_path in includes:
         inc_sections, inc_items, inc_lines, inc_raw_lines = parse_ini_with_comments(inc_path, loaded_files)
