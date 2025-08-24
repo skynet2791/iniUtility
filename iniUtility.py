@@ -85,12 +85,14 @@ def load_comment_jsons(cfg_path):
         if fname.lower() == 'ra2md.json':
             files.append((1000, fname))  # 低优先级
         elif fname.lower().startswith('stringtable') and fname.lower().endswith('.json'):
+            print(f'加载到名称文件: {fname}')
             try:
                 prio = int(re.findall(r'\d+', fname)[0])
             except:
                 prio = 0
             files.append((prio, fname))
     files.sort(reverse=True)  # 优先级高的在前
+    print(f'名称文件优先级排序 {[f for _, f in files]}')
     for _, fname in files:
         fpath = os.path.join(cfg_path, fname)
         try:
